@@ -21,10 +21,11 @@
   --sh1:rgba(0,0,0,.55); --sh2:rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--page);overflow:hidden}
-body{font-family:'Newsreader',Georgia,serif;color:var(--ink)}
+html,body{height:100%;overflow:hidden}
+html{background:var(--bg)}
+body{font-family:'Newsreader',Georgia,serif;color:var(--ink);
+  background:radial-gradient(ellipse 65% 80% at 40% 40%,var(--bg2) 0%,var(--bg) 100%)}
 #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;
-  background:radial-gradient(1100px 800px at 40% 40%,var(--bg2) 0%,var(--bg) 75%);
   display:flex;flex-direction:column;padding:44px 64px 44px}
 header{display:flex;justify-content:space-between;align-items:flex-end;height:128px;border-bottom:1px solid var(--rule);padding-bottom:22px}
 h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:60px;letter-spacing:-.015em;line-height:1}
@@ -69,7 +70,6 @@ main{flex:1;display:grid;grid-template-columns:1fr 440px;gap:48px;min-height:0;m
 
 /* listan */
 #list{background:var(--panel);border:1px solid var(--rule);padding:22px 28px;display:flex;flex-direction:column;min-height:0}
-#list h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
 #rows{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
 .row{display:grid;grid-template-columns:42px 40px 1fr auto;align-items:baseline;gap:8px;font-size:26px;height:38px;align-content:center}
 .row .r{font-family:'Fraunces',serif;font-weight:600;font-style:italic;color:var(--muted)}
@@ -92,9 +92,7 @@ main{flex:1;display:grid;grid-template-columns:1fr 440px;gap:48px;min-height:0;m
   </header>
   <main>
     <section id="podium"></section>
-    <aside id="list">
-      <!-- <h2>Resten av fältet</h2> -->
-      <div id="rows"></div></aside>
+    <aside id="list"><div id="rows"></div></aside>
   </main>
   <div id="dot"></div>
 </div>
