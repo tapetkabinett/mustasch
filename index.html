@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musikhjälpen – Scoreboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,800;1,9..144,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f3f4f1; --panel:#ffffff; --ink:#16202e; --muted:#6b7482; --rule:#d9dce0;
+  --red:#c8102e; --gold:#a87a1d; --silver:#7d8794; --bronze:#9a5b2e;
+  --bg2:#fbfbf9; --page:#e6e8e4; --mat:#ffffff; --ph:#e9ebee; --phink:#c5cad1; --tagink:#ffffff; --laurel:#b8892b;
+  --sh1:rgba(22,32,46,.18); --sh2:rgba(22,32,46,.16);
+}
+:root[data-theme="dark"]{
+  --bg:#0e141f; --bg2:#182234; --page:#080b11; --panel:#151c29; --ink:#eef1f5; --muted:#8f99aa; --rule:#2a3446;
+  --red:#ff4d63; --gold:#e0b04a; --silver:#b4bcc9; --bronze:#d18e5a;
+  --mat:#202a3a; --ph:#2b3547; --phink:#4a566b; --tagink:#0e141f; --laurel:#e0b04a;
+  --sh1:rgba(0,0,0,.55); --sh2:rgba(0,0,0,.45);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--page);overflow:hidden}
+body{font-family:'Newsreader',Georgia,serif;color:var(--ink)}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;
+  background:radial-gradient(1100px 800px at 40% 40%,var(--bg2) 0%,var(--bg) 75%);
+  display:flex;flex-direction:column;padding:44px 64px 44px}
+header{display:flex;justify-content:space-between;align-items:flex-end;height:128px;border-bottom:1px solid var(--rule);padding-bottom:22px}
+h1{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:60px;letter-spacing:-.015em;line-height:1}
+h1 small{display:block;font-family:'Newsreader',serif;font-style:italic;font-weight:400;font-size:28px;letter-spacing:0;color:var(--muted);margin-top:12px}
+#right{display:flex;align-items:flex-end;gap:88px}
+#total{text-align:right}
+#total .lbl{font-style:italic;font-size:26px;color:var(--muted);margin-bottom:2px}
+#sum{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:72px;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+#sum span{font-size:.4em;font-style:italic;font-weight:400;color:var(--muted);margin-left:10px}
+#timer{text-align:right}
+#timer .lbl{font-style:italic;font-size:26px;color:var(--muted);margin-bottom:2px}
+#time{font-family:'Fraunces',Georgia,serif;font-weight:600;font-size:72px;line-height:1;font-variant-numeric:lining-nums tabular-nums}
+#time.low{color:var(--red)} #time.done{font-size:46px;color:var(--red)}
+main{flex:1;display:grid;grid-template-columns:1fr 440px;gap:48px;min-height:0;margin-top:28px}
+
+/* pallen */
+#podium{display:flex;align-items:flex-end;justify-content:center;gap:10px}
+.slot{flex:none;display:flex;flex-direction:column;align-items:center}
+.pic{position:relative;width:var(--s);height:var(--s);background:var(--mat);padding:9px;
+  box-shadow:0 1px 2px var(--sh1),0 14px 34px var(--sh2)}
+.pic img{display:block;width:100%;height:100%;object-fit:cover;background:var(--ph)}
+.pic.noimg img{visibility:hidden}
+.ph{display:none;position:absolute;inset:9px;background:var(--ph);align-items:center;justify-content:center;
+  font-family:'Fraunces',serif;font-weight:800;font-size:calc(var(--s) * .4);color:var(--phink)}
+.pic.noimg .ph{display:flex}
+.idtag{position:absolute;left:0;top:0;background:var(--ink);color:var(--tagink);font-style:italic;font-size:calc(var(--s) * .075 + 8px);padding:3px 12px 4px}
+.meta{width:100%;text-align:center;padding:10px 4px 0}
+.rankwrap{position:relative;height:var(--rh);display:flex;align-items:center;justify-content:center}
+.rank{position:relative;font-family:'Fraunces',serif;font-weight:800;font-size:var(--fr);line-height:1;color:var(--rc)}
+.laurel{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;pointer-events:none;overflow:visible;fill:var(--laurel)}
+.name{font-family:'Fraunces',serif;font-weight:600;font-size:var(--fn);line-height:1.12;overflow-wrap:anywhere;margin-top:4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.amt{font-family:'Fraunces',serif;font-weight:400;font-size:var(--fa);margin-top:6px;font-variant-numeric:lining-nums tabular-nums}
+.amt span{font-size:.62em;font-style:italic;color:var(--muted);margin-left:6px}
+.slot.empty{visibility:hidden}
+.r1{--rh:130px;--fr:84px;--fn:42px;--fa:50px;--rc:var(--gold)}
+.r1 .amt{color:var(--red);font-weight:600}
+.r2{--rh:66px;--fr:56px;--fn:32px;--fa:38px;--rc:var(--silver)}
+.r3{--rh:58px;--fr:50px;--fn:28px;--fa:32px;--rc:var(--bronze)}
+.r4{--rh:52px;--fr:44px;--fn:25px;--fa:28px;--rc:var(--ink)}
+.r5{--rh:52px;--fr:44px;--fn:25px;--fa:28px;--rc:var(--ink)}
+
+/* listan */
+#list{background:var(--panel);border:1px solid var(--rule);padding:22px 28px;display:flex;flex-direction:column;min-height:0}
+#list h2{font-family:'Fraunces',serif;font-weight:600;font-size:26px;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+#rows{flex:1;display:flex;flex-direction:column;justify-content:space-between;min-height:0}
+.row{display:grid;grid-template-columns:42px 40px 1fr auto;align-items:baseline;gap:8px;font-size:26px;height:38px;align-content:center}
+.row .r{font-family:'Fraunces',serif;font-weight:600;font-style:italic;color:var(--muted)}
+.row .i{color:var(--muted);font-style:italic;font-size:22px}
+.row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.row .a{font-family:'Fraunces',serif;font-size:24px;font-variant-numeric:lining-nums tabular-nums}
+.row.empty{visibility:hidden}
+#dot{position:absolute;right:20px;bottom:16px;width:12px;height:12px;border-radius:50%;background:#2e9e5b;opacity:.6}
+#dot.err{background:var(--red);opacity:1}
+</style>
+</head>
+<body>
+<div id="stage">
+  <header>
+    <h1>Rösta på din favorit<small>Swisha och skriv bildens ID i meddelandet</small></h1>
+    <div id="right">
+      <div id="total"><div class="lbl">Hittills insamlat</div><div id="sum"><b>0</b><span>kr</span></div></div>
+      <div id="timer"><div class="lbl">Röstningen stänger om</div><div id="time">--.--.--</div></div>
+    </div>
+  </header>
+  <main>
+    <section id="podium"></section>
+    <aside id="list">
+      <!-- <h2>Resten av fältet</h2> -->
+      <div id="rows"></div></aside>
+  </main>
+  <div id="dot"></div>
+</div>
+
+<script>
+/* ======= ÄNDRA HÄR ======= */
+const SHEET_ID   = '1gNze9EyU7aHZa9V-x7HAFnqm5r-qyFql-6ensivtyYY';   // långa koden i arkets URL, mellan /d/ och /edit
+const SHEET_NAME = 'Scoreboard';
+const SUM_CELL   = 'C30';   // cellen med totalsumman
+const POLL_MS    = 5000;
+const CURRENCY   = 'kr';
+const IMG_DIR    = 'images/';      // mapp med bilderna, t.ex. 'bilder/' (tomt = samma mapp som index.html)
+const IMG_EXT    = '.jpg';  // bilderna heter <ID>.jpg
+const THEME      = 'light';  // 'dark' eller 'light' (kan även väljas i adressen: ?tema=light)
+/* ========================== */
+
+const URL_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(SHEET_NAME)}`;
+const URL_TOTAL = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=0&sheet=${encodeURIComponent(SHEET_NAME)}&range=${SUM_CELL}`;
+const SIZES = [360,270,225,185,155];            // bildstorlek per placering (px)
+const ORDER = [3,1,0,2,4];                       // visas som 4:a, 2:a, 1:a, 3:a, 5:a
+const MAX = 26;
+
+document.documentElement.dataset.theme=new URLSearchParams(location.search).get('tema')||THEME;
+
+/* ---- skala 1920x1080 till fönstret ---- */
+const stage = document.getElementById('stage');
+function fit(){ const s=Math.min(innerWidth/1920, innerHeight/1080); stage.style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize',fit); fit();
+
+/* ---- laurbärskrans ---- */
+function laurel(){
+  let leaves='';
+  for(let i=0;i<10;i++){
+    const t=i/9, a=(108+t*144)*Math.PI/180, R=92;
+    const x=125+R*Math.cos(a), y=125+R*Math.sin(a);
+    const deg=a*180/Math.PI;
+    leaves+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="7" ry="17" transform="rotate(${(deg+18).toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)})"/>`;
+  }
+  const half=`<g>${leaves}</g>`;
+  return `<svg class="laurel" viewBox="0 0 250 250" fill="#b8892b">${half}<g transform="translate(250,0) scale(-1,1)">${half}</g></svg>`;
+}
+
+/* ---- bygg DOM en gång ---- */
+const podium=document.getElementById('podium'), rowsEl=document.getElementById('rows');
+const slots=[];
+ORDER.forEach(rank=>{
+  const el=document.createElement('div'); el.className='slot empty r'+(rank+1);
+  el.style.setProperty('--s',SIZES[rank]+'px'); el.style.width=Math.max(SIZES[rank],200)+'px';
+  el.innerHTML=`<figure class="pic"><img alt=""><div class="ph"></div><span class="idtag"></span></figure>
+    <div class="meta"><div class="rankwrap">${rank===0?laurel():''}<div class="rank">${rank+1}</div></div>
+    <div class="name"></div><div class="amt"><b></b><span>${CURRENCY}</span></div></div>`;
+  const img=el.querySelector('img'), pic=el.querySelector('.pic');
+  img.onerror=()=>pic.classList.add('noimg'); img.onload=()=>pic.classList.remove('noimg');
+  podium.appendChild(el); slots[rank]=el;
+});
+const rows=[];
+for(let i=5;i<MAX;i++){
+  const el=document.createElement('div'); el.className='row empty';
+  el.innerHTML=`<div class="r">${i+1}</div><div class="i"></div><div class="n"></div><div class="a"></div>`;
+  rowsEl.appendChild(el); rows.push(el);
+}
+
+/* ---- siffror som räknar upp mjukt ---- */
+const fmt=n=>Math.round(n).toLocaleString('sv-SE');
+function tween(el,to){
+  const from=Number(el.dataset.v||0); el.dataset.v=to;
+  if(from===to){el.textContent=fmt(to);return;}
+  const t0=performance.now(), d=700;
+  (function step(t){ const p=Math.min(1,(t-t0)/d), e=1-Math.pow(1-p,3);
+    el.textContent=fmt(from+(to-from)*e); if(p<1) requestAnimationFrame(step); })(t0);
+}
+
+/* ---- CSV ---- */
+function parseCSV(text){
+  const out=[]; let row=[],cur='',q=false;
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(q){ if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else if(c==='"') q=true;
+    else if(c===','){ row.push(cur);cur=''; }
+    else if(c==='\n'){ row.push(cur);out.push(row);row=[];cur=''; }
+    else if(c!=='\r') cur+=c;
+  }
+  if(cur||row.length){row.push(cur);out.push(row);}
+  return out;
+}
+const num=v=>{
+  let t=String(v||'').replace(/\u2212/g,'-').replace(/[^0-9,.\-]/g,'');
+  if(t.includes(',')) t=t.replace(/\./g,'').replace(',','.');
+  const n=Number(t); return isNaN(n)?0:n;
+};
+
+/* ---- tid från G2 ---- */
+function parseTime(s){
+  s=(s||'').trim(); if(!s) return null; let m;
+  if(m=s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/)) return new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  if(m=s.match(/^(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/)) return new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));
+  if(m=s.match(/^(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?$/)){ const d=new Date(); d.setHours(+m[1],+m[2],+(m[3]||0),0); return d; }
+  const d=new Date(s); return isNaN(d)?null:d;
+}
+let deadline=null;
+const timeEl=document.getElementById('time');
+const p2=n=>String(n).padStart(2,'0');
+function tick(){
+  if(!deadline){ timeEl.textContent='--.--.--'; return; }
+  let s=Math.floor((deadline-Date.now())/1000);
+  if(s<=0){ timeEl.textContent='Röstningen är stängd'; timeEl.className='done'; document.querySelector('#timer .lbl').textContent=''; return; }
+  document.querySelector('#timer .lbl').textContent='Röstningen stänger om';
+  const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
+  timeEl.textContent=`${p2(h)}.${p2(m)}.${p2(sec)}`;
+  timeEl.className=(deadline-Date.now()<300000)?'low':'';
+}
+setInterval(tick,250);
+
+/* ---- hämta och rendera ---- */
+const dot=document.getElementById('dot');
+async function loadTotal(){
+  try{
+    const r=await fetch(URL_TOTAL+'&_='+Date.now(),{cache:'no-store'});
+    if(!r.ok) return;
+    const d=parseCSV(await r.text());
+    tween(document.querySelector('#sum b'),num((d[0]||[])[0]));
+  }catch(e){ console.error(e); }
+}
+async function load(){
+  loadTotal();
+  try{
+    const res=await fetch(URL_CSV+'&_='+Date.now(),{cache:'no-store'});
+    if(!res.ok) throw new Error(res.status);
+    const data=parseCSV(await res.text());
+    deadline=parseTime((data[1]||[])[6]);
+    const items=data.slice(1,1+MAX).map(r=>({name:(r[0]||'').trim(),id:(r[1]||'').trim(),total:num(r[2])}))
+      .filter(x=>x.name).sort((a,b)=>b.total-a.total||num(a.id)-num(b.id)).slice(0,MAX);
+    slots.forEach((el,i)=>{
+      const it=items[i]; el.classList.toggle('empty',!it); if(!it) return;
+      el.querySelector('.idtag').textContent='ID '+it.id;
+      el.querySelector('.ph').textContent=it.id;
+      const im=el.querySelector('img'), src=IMG_DIR+it.id+IMG_EXT;
+      if(im.getAttribute('src')!==src) im.src=src;
+      el.querySelector('.name').textContent=it.name;
+      tween(el.querySelector('.amt b'),it.total);
+    });
+    rows.forEach((el,i)=>{
+      const it=items[i+5]; el.classList.toggle('empty',!it); if(!it) return;
+      el.querySelector('.i').textContent=it.id;
+      el.querySelector('.n').textContent=it.name;
+      el.querySelector('.a').textContent=fmt(it.total)+' '+CURRENCY;
+    });
+    dot.classList.remove('err'); tick();
+  }catch(e){ dot.classList.add('err'); console.error(e); }
+}
+load(); setInterval(load,POLL_MS);
+</script>
+</body>
+</html>
