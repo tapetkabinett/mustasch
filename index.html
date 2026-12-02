@@ -78,6 +78,8 @@ main{flex:1;display:grid;grid-template-columns:1fr 440px;gap:48px;min-height:0;m
 .row .a{font-family:'Fraunces',serif;font-size:24px;font-variant-numeric:lining-nums tabular-nums}
 .row.empty{visibility:hidden}
 #dot{position:absolute;right:20px;bottom:16px;width:12px;height:12px;border-radius:50%;background:#2e9e5b;opacity:.6}
+#dot{cursor:pointer}
+#dot::after{content:'';position:absolute;inset:-16px}
 #dot.err{background:var(--red);opacity:1}
 </style>
 </head>
@@ -87,7 +89,7 @@ main{flex:1;display:grid;grid-template-columns:1fr 440px;gap:48px;min-height:0;m
     <h1>Rösta på din favorit<small>Swisha och skriv bildens ID i meddelandet</small></h1>
     <div id="right">
       <div id="total"><div class="lbl">Hittills insamlat</div><div id="sum"><b>0</b><span>kr</span></div></div>
-      <div id="timer"><div class="lbl">Röstningen stänger om</div><div id="time">--.--.--</div></div>
+      <div id="timer"><div class="lbl">Röstningen stänger om</div><div id="time">--.--</div></div>
     </div>
   </header>
   <main>
@@ -106,7 +108,7 @@ const POLL_MS    = 5000;
 const CURRENCY   = 'kr';
 const IMG_DIR    = 'images/';      // mapp med bilderna, t.ex. 'bilder/' (tomt = samma mapp som index.html)
 const IMG_EXT    = '.jpg';  // bilderna heter <ID>.jpg
-const THEME      = 'light';  // 'dark' eller 'light' (kan även väljas i adressen: ?tema=light)
+const THEME      = 'dark';  // 'dark' eller 'light' (kan även väljas i adressen: ?tema=light)
 /* ========================== */
 
 const URL_CSV = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(SHEET_NAME)}`;
@@ -197,18 +199,22 @@ let deadline=null;
 const timeEl=document.getElementById('time');
 const p2=n=>String(n).padStart(2,'0');
 function tick(){
-  if(!deadline){ timeEl.textContent='--.--.--'; return; }
+  if(!deadline){ timeEl.textContent='--.--'; return; }
   let s=Math.floor((deadline-Date.now())/1000);
   if(s<=0){ timeEl.textContent='Röstningen är stängd'; timeEl.className='done'; document.querySelector('#timer .lbl').textContent=''; return; }
   document.querySelector('#timer .lbl').textContent='Röstningen stänger om';
-  const h=Math.floor(s/3600), m=Math.floor(s%3600/60), sec=s%60;
-  timeEl.textContent=`${p2(h)}.${p2(m)}.${p2(sec)}`;
+  const m=Math.floor(s/60), sec=s%60;
+  timeEl.textContent=`${p2(m)}.${p2(sec)}`;
   timeEl.className=(deadline-Date.now()<300000)?'low':'';
 }
 setInterval(tick,250);
 
 /* ---- hämta och rendera ---- */
 const dot=document.getElementById('dot');
+dot.addEventListener('click',()=>{
+  const r=document.documentElement;
+  r.dataset.theme=r.dataset.theme==='dark'?'light':'dark';
+});
 async function loadTotal(){
   try{
     const r=await fetch(URL_TOTAL+'&_='+Date.now(),{cache:'no-store'});
