@@ -104,7 +104,7 @@ main{flex:1;display:grid;grid-template-columns:1fr 440px;gap:48px;min-height:0;m
 const SHEET_ID   = '1gNze9EyU7aHZa9V-x7HAFnqm5r-qyFql-6ensivtyYY';   // långa koden i arkets URL, mellan /d/ och /edit
 const SHEET_NAME = 'Scoreboard';
 const SUM_CELL   = 'C30';   // cellen med totalsumman
-const POLL_MS    = 5000;
+const POLL_MS    = 1000;
 const CURRENCY   = 'kr';
 const IMG_DIR    = 'images/';      // mapp med bilderna, t.ex. 'bilder/' (tomt = samma mapp som index.html)
 const IMG_EXT    = '.jpg';  // bilderna heter <ID>.jpg
@@ -250,7 +250,13 @@ async function load(){
     dot.classList.remove('err'); tick();
   }catch(e){ dot.classList.add('err'); console.error(e); }
 }
-load(); setInterval(load,POLL_MS);
+let busy=false;
+async function cycle(){
+  if(busy) return;
+  busy=true;
+  try{ await load(); } finally{ busy=false; }
+}
+cycle(); setInterval(cycle,POLL_MS);
 </script>
 </body>
 </html>
